@@ -1,0 +1,9 @@
+.git
+.env
+.venv
+instance
+**/__pycache__
+.pytest_cache
+.coverage
+lab-reports
+tests

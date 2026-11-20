@@ -8,6 +8,11 @@
     <div class="form-field"><label for="catalog-genre">Жанр</label><select id="catalog-genre" name="genre"><option value="">Усі жанри</option>{% for genre in genres %}<option {% if filters.get('genre') == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select></div>
     <label>Від, грн<input name="min_price" inputmode="decimal" value="{{ filters.get('min_price', '') }}" placeholder="0"></label>
     <label>До, грн<input name="max_price" inputmode="decimal" value="{{ filters.get('max_price', '') }}" placeholder="1000"></label>
+    <div class="form-field"><label for="catalog-sort">Сортування</label><select id="catalog-sort" name="sort">
+        {% for value, label in [('', 'За замовчуванням'), ('price_asc', 'Спочатку дешевші'), ('price_desc', 'Спочатку дорожчі')] %}
+        <option value="{{ value }}"{% if filters.get('sort', '') == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select></div>
     <button class="button">Знайти</button><a class="text-link" href="{{ url_for('shop.catalog') }}">Скинути</a>
 </form>
 {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}

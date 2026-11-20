@@ -27,6 +27,9 @@ def catalog():
         if minimum is not None and maximum is not None and minimum > maximum:
             raise ValueError('Мінімальна ціна не може перевищувати максимальну.')
         books = find_products(query, request.args.get('genre', ''), minimum, maximum)
+        sort = request.args.get('sort')
+        if sort in ('price_asc', 'price_desc'):
+            books.sort(key=lambda book: book['price_cents'], reverse=sort == 'price_desc')
     except ValueError as exception:
         books, error, status = [], str(exception), 400
     genres = [row['genre'] for row in get_db().execute('SELECT DISTINCT genre FROM products WHERE active=1 ORDER BY genre')]

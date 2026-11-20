@@ -73,6 +73,9 @@ def get_record(entity, record_id):
     """Читає запис; назва таблиці береться тільки з дозволеного списку."""
     if entity not in ENTITIES:
         raise ValueError('Невідома таблиця.')
+    # Кошик зберігає ID як рядки у підписаній сесії.
+    if isinstance(record_id, int) and not -(2**63) <= record_id < 2**63:
+        return None
     return get_db().execute(f'SELECT * FROM {entity} WHERE id=?', (record_id,)).fetchone()
 
 

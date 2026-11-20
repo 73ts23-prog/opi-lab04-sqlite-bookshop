@@ -5,8 +5,9 @@ from pathlib import Path
 import secrets
 
 import click
-from flask import Flask, render_template, session
+from flask import Flask, jsonify, render_template, request, session
 from flask_wtf.csrf import CSRFError, CSRFProtect
+from werkzeug.exceptions import HTTPException
 
 from models import close_db, create_admin, find_products, get_db, init_db
 
@@ -16,10 +17,11 @@ def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     app.config.from_mapping(
-        DATABASE=str(Path(app.instance_path) / 'db.sqlite'),
+        DATABASE=os.environ.get('BOOKSHOP_DATABASE') or str(Path(app.instance_path) / 'db.sqlite'),
         SECRET_KEY=os.environ.get('SECRET_KEY'),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
+        SESSION_COOKIE_SECURE=os.environ.get('BOOKSHOP_HTTPS') == '1',
         MAX_CONTENT_LENGTH=64 * 1024,
     )
     if test_config:
@@ -34,11 +36,32 @@ def create_app(test_config=None):
     CSRFProtect(app)
 
     from routes.admin import bp as admin_bp
+    from routes.api import bp as api_bp
     from routes.feedback import bp as feedback_bp
     from routes.shop import bp as shop_bp
     app.register_blueprint(admin_bp)
     app.register_blueprint(feedback_bp)
     app.register_blueprint(shop_bp)
+    app.register_blueprint(api_bp, url_prefix='/api/v1')
+    app.register_blueprint(api_bp, url_prefix='/api/v2', name='api_v2')
+
+    @app.get('/reviews')
+    def reviews_page():
+        return render_template('reviews_api.html')
+
+    @app.get('/health')
+    def health():
+        get_db().execute('SELECT 1 FROM products LIMIT 1').fetchone()
+        return jsonify(status='ok')
+
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        if request.path.startswith('/api/'):
+            response = error.get_response()
+            response.set_data(app.json.dumps({'error': error.description}))
+            response.content_type = 'application/json'
+            return response
+        return error
 
     @app.template_filter('money')
     def money(cents):
@@ -68,11 +91,15 @@ def create_app(test_config=None):
     @app.errorhandler(404)
     def not_found(error):
         """Зберігає оформлення сайту для невідомих адрес."""
+        if request.path.startswith('/api/'):
+            return http_error(error)
         return render_template('404.html'), 404
 
     @app.errorhandler(CSRFError)
     def csrf_error(error):
         """Просить оновити форму з відсутнім або застарілим токеном."""
+        if request.path.startswith('/api/'):
+            return http_error(error)
         return render_template('error.html', message='Форма застаріла або не містить захисного токена. Оновіть сторінку й повторіть дію.'), 400
 
     @app.cli.command('init-db')

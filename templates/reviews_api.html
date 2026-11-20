@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Читацькі відгуки{% endblock %}
+{% block content %}
+<section class="page-intro" data-reviews data-list="{{ url_for('api.reviews') }}">
+    <h1>Читацькі відгуки</h1>
+    <form id="review-form" class="panel form-stack" method="post" action="{{ url_for('feedback.index') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p><label for="review-name">Ім’я</label><br><input id="review-name" name="name" required minlength="2" maxlength="120"></p>
+        <p><label for="review-email">Email (зберігається приватно)</label><br><input id="review-email" name="email" type="email" required maxlength="254"></p>
+        <p><label for="review-message">Відгук</label><br><textarea id="review-message" name="message" required maxlength="2000" rows="4"></textarea></p>
+        <button class="button" type="submit">Додати відгук</button>
+    </form>
+    <p id="review-status" role="status"></p>
+    <h2>Останні відгуки</h2>
+    <ul id="review-list"></ul>
+    <noscript><p><a href="{{ url_for('feedback.index') }}">Переглянути відгуки</a></p></noscript>
+</section>
+<script src="{{ url_for('static', filename='js/reviews.js') }}" defer></script>
+{% endblock %}

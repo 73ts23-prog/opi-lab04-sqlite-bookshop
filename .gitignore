@@ -9,3 +9,5 @@ __pycache__/
 .vscode/
 .DS_Store
 __MACOSX/
+.pytest_cache/
+.coverage
