@@ -27,7 +27,7 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     if not app.config['SECRET_KEY']:
-        secret_file = Path(app.instance_path) / 'secret.key'
+        secret_file = Path(os.environ.get('BOOKSHOP_SECRET_FILE') or Path(app.instance_path) / 'secret.key')
         if not secret_file.exists():
             secret_file.write_text(secrets.token_hex(32), encoding='ascii')
         app.config['SECRET_KEY'] = secret_file.read_text(encoding='ascii').strip()
@@ -48,6 +48,11 @@ def create_app(test_config=None):
     @app.get('/reviews')
     def reviews_page():
         return render_template('reviews_api.html')
+
+    @app.get('/apidocs/')
+    def api_docs():
+        contract = (Path(app.root_path) / 'API.md').read_text(encoding='utf-8')
+        return render_template('api_docs.html', contract=contract)
 
     @app.get('/health')
     def health():

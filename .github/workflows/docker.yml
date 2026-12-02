@@ -1,0 +1,30 @@
+name: Docker verification
+
+on:
+  push:
+    branches: [labs-05-09]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Compose
+        run: |
+          docker compose up --build --wait --wait-timeout 90
+          curl --fail --silent http://127.0.0.1:5004/health
+          docker compose exec -T bookshop python -c 'import sqlite3; db = sqlite3.connect("/data/db.sqlite"); db.execute("CREATE TABLE persistence_check (value TEXT)"); db.execute("INSERT INTO persistence_check VALUES (?)", ("ok",)); db.commit()'
+          docker compose down
+          docker compose up --wait --wait-timeout 90
+          docker compose exec -T bookshop python -c 'import sqlite3; db = sqlite3.connect("/data/db.sqlite"); assert db.execute("SELECT value FROM persistence_check").fetchone() == ("ok",)'
+      - name: Show logs
+        if: always()
+        run: docker compose logs
+      - name: Clean up
+        if: always()
+        run: docker compose down --volumes

@@ -21,3 +21,5 @@ docker compose logs bookshop
 5. Додайте підтверджену публічну адресу в README та відповідь у Moodle.
 
 Створення адміністратора — `python -m flask --app app:create_app create-admin`. Змінну `BOOKSHOP_DATABASE` задайте ту саму, що використовує WSGI.
+
+Якщо SECRET_KEY не задано явно, контейнер зберігає згенерований ключ сесій у /data/secret.key в тому самому томі. Це зберігає сумісність сесій при пересозданні контейнера.

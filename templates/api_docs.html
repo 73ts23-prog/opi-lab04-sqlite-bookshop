@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Документація API{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <h1>Документація REST API</h1>
+    <p><a href="{{ url_for('api.books') }}">Каталог у JSON</a> · <a href="{{ url_for('api.reviews') }}">Відгуки у JSON</a></p>
+    <pre class="panel" style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ contract }}</pre>
+</section>
+{% endblock %}
